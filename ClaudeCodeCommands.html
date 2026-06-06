@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Claude Code 全命令参考</title>
+    <style>
+      /* ===== Theme Variables ===== */
+      :root {
+        --bg-primary: #f8fafc;
+        --bg-secondary: #ffffff;
+        --bg-tertiary: #f1f5f9;
+        --bg-code: #f8fafc;
+        --text-primary: #1e293b;
+        --text-secondary: #64748b;
+        --text-muted: #94a3b8;
+        --accent: #3b82f6;
+        --accent-hover: #2563eb;
+        --accent-light: #eff6ff;
+        --border: #e2e8f0;
+        --card-shadow:
+          0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+        --card-shadow-hover:
+          0 4px 12px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.06);
+        --tag-bg: #e0f2fe;
+        --tag-text: #0369a1;
+        --highlight-bg: #fef08a;
+        --bookmark-color: #ef4444;
+        --toast-bg: #1e293b;
+        --toast-text: #ffffff;
+        --sidebar-width: 280px;
+        --max-width: 960px;
+        --radius: 10px;
+        --radius-sm: 6px;
+        --transition: 0.2s ease;
+      }
+
+      [data-theme="dark"] {
+        --bg-primary: #0f172a;
+        --bg-secondary: #1e293b;
+        --bg-tertiary: #334155;
+        --bg-code: #0f172a;
+        --text-primary: #f1f5f9;
+        --text-secondary: #94a3b8;
+        --text-muted: #64748b;
+        --accent: #60a5fa;
+        --accent-hover: #93c5fd;
+        --accent-light: #1e3a5f;
+        --border: #334155;
+        --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        --card-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.5);
+        --tag-bg: #1e3a5f;
+        --tag-text: #93c5fd;
+        --highlight-bg: #854d0e;
+        --toast-bg: #f1f5f9;
+        --toast-text: #1e293b;
+      }
+
+      /* ===== Reset & Base ===== */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family:
+          "Segoe UI",
+          -apple-system,
+          BlinkMacSystemFont,
+          "Helvetica Neue",
+          Arial,
+          sans-serif;
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        line-height: 1.6;
+        min-height: 100vh;
+        transition:
+          background var(--transition),
+          color var(--transition);
+      }
+
+      /* ===== Header ===== */
+      .header {
+        background: var(--bg-secondary);
+        border-bottom: 1px solid var(--border);
+        padding: 20px 24px 16px;
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        transition:
+          background var(--transition),
+          border-color var(--transition);
+      }
+
+      .header-inner {
+        max-width: var(--max-width);
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .header h1 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+      }
+
+      .header h1 span {
+        color: var(--accent);
+      }
+
+      .header-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .header-btn {
+        width: 36px;
+        height: 36px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: var(--bg-primary);
+        color: var(--text-secondary);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all var(--transition);
+      }
+
+      .header-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: var(--accent-light);
+      }
+
+      .header-btn svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      /* ===== Search Bar ===== */
+      .search-wrapper {
+        max-width: var(--max-width);
+        margin: 20px auto 0;
+        padding: 0 24px;
+      }
+
+      .search-bar {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .search-icon {
+        position: absolute;
+        left: 14px;
+        width: 18px;
+        height: 18px;
+        stroke: var(--text-muted);
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        pointer-events: none;
+        transition: stroke var(--transition);
+      }
+
+      .search-input {
+        width: 100%;
+        padding: 12px 44px 12px 44px;
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        font-size: 0.95rem;
+        font-family: inherit;
+        transition: all var(--transition);
+        outline: none;
+      }
+
+      .search-input::placeholder {
+        color: var(--text-muted);
+      }
+
+      .search-input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+      }
+
+      .search-input:focus ~ .search-icon {
+        stroke: var(--accent);
+      }
+
+      .search-clear {
+        position: absolute;
+        right: 12px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--bg-tertiary);
+        border: none;
+        cursor: pointer;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-secondary);
+        font-size: 14px;
+        line-height: 1;
+        transition: all var(--transition);
+      }
+
+      .search-clear:hover {
+        background: var(--accent);
+        color: white;
+      }
+
+      .search-clear.visible {
+        display: flex;
+      }
+
+      .search-clear svg {
+        width: 12px;
+        height: 12px;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        fill: none;
+      }
+
+      /* ===== Category Tabs ===== */
+      .tabs-wrapper {
+        max-width: var(--max-width);
+        margin: 16px auto 0;
+        padding: 0 24px;
+      }
+
+      .category-tabs {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        scrollbar-width: none;
+      }
+
+      .category-tabs::-webkit-scrollbar {
+        display: none;
+      }
+
+      .tab-btn {
+        padding: 7px 16px;
+        border-radius: 20px;
+        border: 1.5px solid var(--border);
+        background: var(--bg-secondary);
+        color: var(--text-secondary);
+        cursor: pointer;
+        white-space: nowrap;
+        font-size: 0.82rem;
+        font-family: inherit;
+        font-weight: 500;
+        transition: all var(--transition);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .tab-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .tab-btn.active {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+
+      .tab-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 20px;
+        height: 18px;
+        padding: 0 6px;
+        border-radius: 10px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        background: var(--bg-tertiary);
+        color: var(--text-secondary);
+        line-height: 1;
+        transition: all var(--transition);
+      }
+
+      .tab-btn.active .tab-count {
+        background: rgba(255, 255, 255, 0.3);
+        color: #fff;
+      }
+
+      /* ===== Main Content ===== */
+      .main-wrapper {
+        max-width: var(--max-width);
+        margin: 0 auto;
+        padding: 24px;
+        transition: margin-right var(--transition);
+      }
+
+      .commands-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 16px;
+      }
+
+      /* ===== Command Card ===== */
+      .command-card {
+        background: var(--bg-secondary);
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px;
+        box-shadow: var(--card-shadow);
+        transition: all var(--transition);
+        cursor: pointer;
+        position: relative;
+      }
+
+      .command-card:hover {
+        box-shadow: var(--card-shadow-hover);
+        transform: translateY(-2px);
+        border-color: var(--accent);
+      }
+
+      .command-card.expanded {
+        border-color: var(--accent);
+      }
+
+      .card-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .card-name {
+        font-size: 1.05rem;
+        font-weight: 700;
+        font-family:
+          "Segoe UI",
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        color: var(--text-primary);
+        word-break: break-word;
+      }
+
+      .search-highlight {
+        background: var(--highlight-bg);
+        border-radius: 2px;
+        padding: 0 1px;
+      }
+
+      .bookmark-btn {
+        flex-shrink: 0;
+        width: 32px;
+        height: 32px;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: all var(--transition);
+        color: var(--text-muted);
+      }
+
+      .bookmark-btn:hover {
+        background: var(--accent-light);
+        color: var(--bookmark-color);
+      }
+
+      .bookmark-btn.bookmarked {
+        color: var(--bookmark-color);
+      }
+
+      .bookmark-btn svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .bookmark-btn.bookmarked svg {
+        fill: var(--bookmark-color);
+      }
+
+      .key-tag {
+        display: inline-block;
+        padding: 3px 10px;
+        background: var(--tag-bg);
+        color: var(--tag-text);
+        border-radius: 4px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        font-family: "Consolas", "Courier New", monospace;
+        letter-spacing: 0.02em;
+        margin-bottom: 8px;
+      }
+
+      .card-description {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        margin-bottom: 12px;
+        line-height: 1.5;
+      }
+
+      .card-details {
+        margin-top: 8px;
+      }
+
+      .card-details summary {
+        font-size: 0.82rem;
+        color: var(--accent);
+        cursor: pointer;
+        font-weight: 600;
+        list-style: none;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        user-select: none;
+      }
+
+      .card-details summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .card-details summary::before {
+        content: "▸";
+        display: inline-block;
+        transition: transform var(--transition);
+        font-size: 0.75rem;
+      }
+
+      .card-details[open] summary::before {
+        transform: rotate(90deg);
+      }
+
+      .card-example {
+        margin-top: 8px;
+        background: var(--bg-code);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 12px 14px;
+        position: relative;
+        overflow-x: auto;
+      }
+
+      .card-example code {
+        font-family: "Consolas", "Courier New", monospace;
+        font-size: 0.82rem;
+        color: var(--text-primary);
+        white-space: pre;
+        line-height: 1.6;
+        display: block;
+      }
+
+      .copy-btn {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        padding: 4px 10px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: var(--bg-secondary);
+        color: var(--text-secondary);
+        cursor: pointer;
+        font-size: 0.75rem;
+        font-family: inherit;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        transition: all var(--transition);
+      }
+
+      .copy-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: var(--accent-light);
+      }
+
+      .copy-btn svg {
+        width: 14px;
+        height: 14px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .card-details-text {
+        margin-top: 10px;
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        line-height: 1.6;
+      }
+
+      /* ===== Empty State ===== */
+      .empty-state,
+      .empty-bookmarks {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--text-muted);
+        font-size: 0.95rem;
+      }
+
+      .empty-state svg,
+      .empty-bookmarks svg {
+        width: 48px;
+        height: 48px;
+        stroke: var(--text-muted);
+        fill: none;
+        stroke-width: 1.5;
+        margin-bottom: 12px;
+        opacity: 0.5;
+      }
+
+      /* ===== Bookmark Sidebar ===== */
+      .sidebar-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.3);
+        z-index: 90;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity var(--transition);
+      }
+
+      .sidebar-overlay.visible {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .bookmark-sidebar {
+        position: fixed;
+        top: 0;
+        right: calc(-1 * var(--sidebar-width));
+        width: var(--sidebar-width);
+        height: 100vh;
+        background: var(--bg-secondary);
+        border-left: 1px solid var(--border);
+        z-index: 100;
+        transition: right 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        box-shadow: -4px 0 20px rgba(0, 0, 0, 0.1);
+      }
+
+      .bookmark-sidebar.sidebar-open {
+        right: 0;
+      }
+
+      .sidebar-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .sidebar-header h2 {
+        font-size: 1.1rem;
+        font-weight: 700;
+      }
+
+      .sidebar-close {
+        width: 32px;
+        height: 32px;
+        border: none;
+        background: transparent;
+        color: var(--text-secondary);
+        cursor: pointer;
+        border-radius: var(--radius-sm);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all var(--transition);
+      }
+
+      .sidebar-close:hover {
+        background: var(--bg-tertiary);
+        color: var(--text-primary);
+      }
+
+      .sidebar-close svg {
+        width: 18px;
+        height: 18px;
+        stroke: currentColor;
+        stroke-width: 2;
+        fill: none;
+      }
+
+      .sidebar-list {
+        flex: 1;
+        overflow-y: auto;
+        padding: 12px;
+      }
+
+      .bookmark-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+        border-radius: var(--radius-sm);
+        margin-bottom: 4px;
+        transition: background var(--transition);
+      }
+
+      .bookmark-item:hover {
+        background: var(--bg-tertiary);
+      }
+
+      .bookmark-item-name {
+        flex: 1;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .bookmark-item-key {
+        font-size: 0.72rem;
+        font-family: "Consolas", "Courier New", monospace;
+        color: var(--text-muted);
+        background: var(--bg-tertiary);
+        padding: 2px 6px;
+        border-radius: 3px;
+        white-space: nowrap;
+      }
+
+      .bookmark-remove {
+        width: 24px;
+        height: 24px;
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        cursor: pointer;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        line-height: 1;
+        transition: all var(--transition);
+      }
+
+      .bookmark-remove:hover {
+        background: #fee2e2;
+        color: #dc2626;
+      }
+
+      [data-theme="dark"] .bookmark-remove:hover {
+        background: #451a2a;
+      }
+
+      /* ===== Toast ===== */
+      .toast {
+        position: fixed;
+        bottom: 28px;
+        left: 50%;
+        transform: translateX(-50%) translateY(20px);
+        background: var(--toast-bg);
+        color: var(--toast-text);
+        padding: 10px 24px;
+        border-radius: 24px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          opacity 0.3s ease,
+          transform 0.3s ease;
+        z-index: 200;
+        white-space: nowrap;
+      }
+
+      .toast.visible {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      /* ===== Focus Styles ===== */
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      /* ===== Responsive ===== */
+      @media (max-width: 768px) {
+        .header h1 {
+          font-size: 1.2rem;
+        }
+        .commands-grid {
+          grid-template-columns: 1fr;
+        }
+        .main-wrapper {
+          padding: 20px 16px;
+        }
+        .search-wrapper,
+        .tabs-wrapper {
+          padding: 0 16px;
+        }
+        :root {
+          --sidebar-width: 85vw;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .header {
+          padding: 16px;
+        }
+        .header-inner {
+          gap: 8px;
+        }
+        .header h1 {
+          font-size: 1.05rem;
+        }
+        .tab-btn {
+          padding: 6px 12px;
+          font-size: 0.78rem;
+        }
+        .card-name {
+          font-size: 0.95rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="header">
+      <div class="header-inner">
+        <h1><span>Claude Code</span> Commands</h1>
+        <div class="header-controls">
+          <button class="header-btn" id="theme-toggle" aria-label="Toggle dark mode" title="切换深色模式">
+            <svg id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            <svg id="icon-moon" viewBox="0 0 24 24" style="display: none"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+          </button>
+          <button class="header-btn" id="bookmark-toggle" aria-label="Toggle bookmarks" title="收藏列表">
+            <svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="search-wrapper">
+      <div class="search-bar">
+        <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" class="search-input" id="search-input" placeholder="搜索命令、关键词、快捷键..." aria-label="Search commands" autocomplete="off" />
+        <button class="search-clear" id="search-clear" aria-label="Clear search">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="tabs-wrapper">
+      <div class="category-tabs" role="tablist" aria-label="Command categories">
+        <button class="tab-btn active" data-category="all" role="tab" aria-selected="true">全部 All <span class="tab-count" data-for="all">0</span></button>
+        <button class="tab-btn" data-category="shortcuts" role="tab" aria-selected="false">基础快捷键 <span class="tab-count" data-for="shortcuts">0</span></button>
+        <button class="tab-btn" data-category="slash" role="tab" aria-selected="false">斜杠命令 <span class="tab-count" data-for="slash">0</span></button>
+        <button class="tab-btn" data-category="prefix" role="tab" aria-selected="false">前缀命令 <span class="tab-count" data-for="prefix">0</span></button>
+        <button class="tab-btn" data-category="autocompose" role="tab" aria-selected="false">自动补全 <span class="tab-count" data-for="autocompose">0</span></button>
+        <button class="tab-btn" data-category="custom" role="tab" aria-selected="false">自定义命令 <span class="tab-count" data-for="custom">0</span></button>
+        <button class="tab-btn" data-category="tips" role="tab" aria-selected="false">使用技巧 <span class="tab-count" data-for="tips">0</span></button>
+      </div>
+    </div>
+
+    <div class="main-wrapper">
+      <div class="commands-grid" id="commands-grid" role="list" aria-label="Commands"></div>
+    </div>
+
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+    <aside class="bookmark-sidebar" id="bookmark-sidebar" aria-label="Bookmarked commands">
+      <div class="sidebar-header"><h2>❤️ 收藏</h2><button class="sidebar-close" id="sidebar-close" aria-label="Close sidebar"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+      <div class="sidebar-list" id="bookmark-list"></div>
+    </aside>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      (function () {
+        "use strict";
+        // 基于官方文档 ref.md 生成的全量命令列表（包含所有斜杠命令+原有的快捷键/前缀/自动补全/技巧）
+        const commands = [
+          // ========== 基础快捷键 (shortcuts) ==========
+          { id: "enter-send", name: "Enter", category: "shortcuts", keybinding: "Enter", description: "发送消息 / 换行。单独回车发送消息，Shift+Enter 换行不发送。", example: "输入多行消息时：Shift+Enter 换行，Enter 发送", details: "在 Prompt 输入框中，Enter 是发送键，Shift+Enter 用于在消息内部换行。这是最基础的交互方式。", keywords: "send enter new line message submit confirm" },
+          { id: "ctrl-c", name: "Ctrl+C", category: "shortcuts", keybinding: "Ctrl+C", description: "取消当前操作。停止正在进行的工具调用或内容生成。", example: "Claude 正在生成代码时，按 Ctrl+C 立即停止", details: "当 Claude 正在思考或生成内容时，按下 Ctrl+C 可以中断当前操作。", keywords: "stop interrupt cancel generation" },
+          { id: "ctrl-d", name: "Ctrl+D", category: "shortcuts", keybinding: "Ctrl+D", description: "发送 / 完成输入。与 Enter 类似，用于发送当前内容。", example: "输入完成后按 Ctrl+D 发送消息", details: "在某些配置下，Ctrl+D 也可以作为发送键使用。", keywords: "send submit" },
+          { id: "alt-enter", name: "Alt+Enter", category: "shortcuts", keybinding: "Alt+Enter", description: "强制换行。在 Prompt 中输入时插入新行，不发送消息。", example: "写长代码时：Alt+Enter 换行，写完再 Enter 发送", details: "在输入框中想换行但不想发送消息时，使用 Alt+Enter 插入新行。", keywords: "newline wrap linebreak" },
+          { id: "alt-shift-enter", name: "Alt+Shift+Enter", category: "shortcuts", keybinding: "Alt+Shift+Enter", description: "在新窗口打开编辑器。将当前对话内容在新窗口中打开编辑。", example: "按 Alt+Shift+Enter 在新窗口中编辑对话", details: "用于需要更长编辑空间的场景。", keywords: "editor window open" },
+          // ========== 前缀命令 (prefix) ==========
+          { id: "bang-direct", name: "! (直接执行)", category: "prefix", keybinding: "!", description: "直接运行命令。绕过权限确认，直接执行 shell 命令。", example: "! npm install -g codex", details: "在命令前加 ! 可以绕过权限提示直接执行。", keywords: "bash shell execute bypass" },
+          { id: "at-attach", name: "@ (附加文件)", category: "prefix", keybinding: "@", description: "附加文件/目录。将文件或目录附加到当前请求中。", example: "@src/main.ts 询问 Claude 关于这个文件的问题", details: "输入 @ 后按空格，会弹出文件选择器。可以引用项目代码。", keywords: "attach file reference context" },
+          // ========== 自动补全 (autocompose) ==========
+          { id: "tab-accept", name: "Tab", category: "autocompose", keybinding: "Tab", description: "接受建议。接受自动补全的文本。", example: "输入 /p 按 Tab 自动补全为 /plan", details: "Autocompose 功能会根据上下文自动建议文本，按 Tab 接受。", keywords: "autocomplete accept suggestion" },
+          { id: "esc-reject", name: "Esc", category: "autocompose", keybinding: "Esc", description: "拒绝建议。取消自动补全。", example: "误触补全时按 Esc 取消", details: "当自动补全的建议不符合意图时，按 Esc 拒绝。", keywords: "reject cancel autocomplete" },
+          { id: "alt-bracket-next", name: "Alt+]", category: "autocompose", keybinding: "Alt+]", description: "查看后续建议。浏览下一个自动补全建议。", example: "多次按 Alt+] 遍历不同补全建议", details: "当有多个补全建议时，依次浏览不同的建议选项。", keywords: "next suggestion" },
+          { id: "alt-bracket-prev", name: "Alt+[", category: "autocompose", keybinding: "Alt[", description: "查看上一个建议。浏览上一个自动补全建议。", example: "按 Alt+[ 回退到上一个建议", details: "与 Alt+] 配合使用，可以向前浏览补全建议。", keywords: "previous suggestion" },
+          // ========== 自定义命令 (custom) ==========
+          { id: "mcp-config", name: "MCP 配置", category: "custom", keybinding: "settings.json", description: "配置 MCP 自定义命令。在 settings.json 中配置 mcpCommands。", example: "// 在 settings.json 中配置：\n\"mcpCommands\": { \"tools\": [ { \"name\": \"github\", \"command\": \"npx\", \"args\": [\"-y\", \"@modelcontextprotocol/server-github\"] } ] }", details: "MCP（Model Context Protocol）允许你扩展 Claude Code 的能力。", keywords: "mcp tools extension config" },
+          // ========== 使用技巧 (tips) ==========
+          { id: "tip-multiline", name: "多行输入技巧", category: "tips", keybinding: "Alt+Enter", description: "输入多行消息时使用 Alt+Enter 换行，Enter 发送。", example: "写长代码时：Alt+Enter 换行，写完再 Enter 发送", details: "在 Prompt 中输入多行代码或长提示时，使用 Alt+Enter 插入新行而不发送消息。", keywords: "multiline long prompt" },
+          { id: "tip-context", name: "上下文感知", category: "tips", keybinding: "对话上下文", description: "Claude Code 能记住会话内的对话上下文，无需重复说明。", example: "直接问：\"我们对认证方案是怎么决定的？\"", details: "Claude Code 会保留会话内的对话上下文，你可以引用之前的决定。", keywords: "context memory conversation" },
+          { id: "tip-edit", name: "直接编辑文件", category: "tips", keybinding: "/edit", description: "使用 /edit 让 Claude 直接修改项目中的文件。", example: "/edit src/auth.ts - 修复 token 刷新逻辑以处理 401 错误", details: "使用 /edit 命令可以让 Claude 直接在项目中修改文件。", keywords: "edit file modify" },
+          { id: "tip-worktrees", name: "Worktree 并行开发", category: "tips", keybinding: "/worktrees", description: "使用 /worktrees 在多个分支上并行开发。", example: "/worktrees - 列出所有 worktree 及其分支状态", details: "Worktree 让你同时维护多个 Git 分支，实现并行开发。", keywords: "git worktree parallel" },
+          { id: "tip-memory", name: "构建持久记忆", category: "tips", keybinding: "/memory", description: "使用 /memory 跨会话保存重要信息。", example: "/memory remember that the API uses JWT with 15-min expiry", details: "/memory 让你在会话间持久化重要信息，下次会话会自动加载。", keywords: "memory persist cross-session" },
+          { id: "tip-slash", name: "发现斜杠命令", category: "tips", keybinding: "/", description: "输入 / 查看自动补全，快速发现所有可用命令。", example: "输入 / 即可看到所有斜杠命令的自动补全列表", details: "在 Prompt 中输入一个 / 就会弹出自动补全下拉框，这是发现新命令最快的方式。", keywords: "slash discover list" },
+          { id: "tip-loop", name: "自动化循环任务", category: "tips", keybinding: "/loop", description: "使用 /loop 设置周期性自动任务。", example: "/loop 5m check the deploy status and summarize", details: "/loop 可以设置周期性任务，语法为 /loop <间隔> <命令>。", keywords: "loop periodic schedule" },
+          { id: "tip-slash-learn", name: "快速学习新命令", category: "tips", keybinding: "/", description: "每次输入 / 时浏览补全列表，不知不觉学会所有命令。", example: "养成习惯：每次想问 Claude 时先输 / 看看有什么", details: "养成输入 / 然后浏览补全列表的习惯，是学习新命令最高效的方式。", keywords: "learning discovery" },
+          { id: "tip-autoindent", name: "自动缩进", category: "tips", keybinding: "Tab/Shift+Tab", description: "在代码编辑器中，Tab 缩进，Shift+Tab 取消缩进。", example: "在 Prompt 中粘贴代码时自动保持缩进", details: "Claude Code 的输入框支持自动缩进，粘贴代码时会自动保持原有缩进。", keywords: "indent code format" },
+          
+          // ========== 全部斜杠命令（基于官方文档表格生成，共93+条） ==========
+          { id: "add-dir", name: "/add-dir <path>", category: "slash", keybinding: "/add-dir", description: "为当前会话期间的文件访问添加工作目录。", example: "/add-dir ../lib", details: "可以稍后使用 --continue 或 --resume 从添加的目录恢复会话。", keywords: "add directory file access" },
+          { id: "agents", name: "/agents", category: "slash", keybinding: "/agents", description: "管理 agent 配置（子代理）。", example: "/agents", details: "打开管理器以处理子代理，Claude 可以将侧面任务委派给这些子代理。", keywords: "subagent manage" },
+          { id: "autofix-pr", name: "/autofix-pr [prompt]", category: "slash", keybinding: "/autofix-pr", description: "生成网络版 Claude Code 会话，监视当前分支的 PR 并在 CI 失败或审阅者留下评论时推送修复。", example: "/autofix-pr only fix lint and type errors", details: "需要 gh CLI 和访问网络版 Claude Code。", keywords: "autofix pr github ci" },
+          { id: "background", name: "/background [prompt]", category: "slash", keybinding: "/background", description: "将当前会话分离以作为后台 agent 运行并释放此终端。", example: "/background continue analyzing logs", details: "别名 /bg。使用 claude agents 监视会话。", keywords: "background detach bg" },
+          { id: "batch", name: "/batch <instruction>", category: "slash", keybinding: "/batch", description: "[Skill] 在整个代码库中并行编排大规模更改。", example: "/batch migrate src/ from Solid to React", details: "将工作分解为独立单元，在隔离的 git worktree 中运行每个单元。", keywords: "batch parallel refactor" },
+          { id: "branch", name: "/branch [name]", category: "slash", keybinding: "/branch", description: "在此点创建当前对话的分支。切换到分支并保留原始分支。", example: "/branch experimental-feature", details: "别名 /fork。可以使用 /resume 返回。", keywords: "branch fork conversation" },
+          { id: "btw", name: "/btw <question>", category: "slash", keybinding: "/btw", description: "提出快速附加问题，无需添加到对话中。", example: "/btw what's the version of Node.js", details: "适合临时询问不打断主流程的问题。", keywords: "side question btw" },
+          { id: "chrome", name: "/chrome", category: "slash", keybinding: "/chrome", description: "配置 Claude in Chrome 设置。", example: "/chrome", details: "配置浏览器集成。", keywords: "chrome browser integration" },
+          { id: "claude-api", name: "/claude-api [migrate|managed-agents-onboard]", category: "slash", keybinding: "/claude-api", description: "[Skill] 为您的项目语言加载 Claude API 参考资料。", example: "/claude-api migrate", details: "涵盖工具使用、流式传输、批处理、结构化输出。", keywords: "claude api migration" },
+          { id: "clear", name: "/clear [name]", category: "slash", keybinding: "/clear", description: "使用空上下文启动新对话。之前的对话在 /resume 中保持可用。", example: "/clear new-session", details: "别名 /reset, /new。要在继续同一对话的同时释放上下文，改用 /compact。", keywords: "clear reset new conversation" },
+          { id: "code-review", name: "/code-review [level] [--fix] [--comment] [target]", category: "slash", keybinding: "/code-review", description: "[Skill] 审阅当前差异以查找正确性错误以及重用、简化和效率清理。", example: "/code-review ultra --fix", details: "传递 ultra 以运行深度云审阅。", keywords: "review diff code quality ultra" },
+          { id: "color", name: "/color [color|default]", category: "slash", keybinding: "/color", description: "为当前会话设置提示栏颜色。", example: "/color red", details: "可用颜色：red, blue, green, yellow, purple, orange, pink, cyan。", keywords: "color prompt bar theme" },
+          { id: "compact", name: "/compact [instructions]", category: "slash", keybinding: "/compact", description: "通过总结到目前为止的对话来释放上下文。", example: "/compact focus on auth design", details: "可选择性地传递焦点说明以进行总结。", keywords: "compact compress context summary" },
+          { id: "config", name: "/config", category: "slash", keybinding: "/config", description: "打开设置界面以调整主题、模型、输出样式和其他偏好设置。", example: "/config", details: "别名 /settings。", keywords: "config settings preferences" },
+          { id: "context", name: "/context [all]", category: "slash", keybinding: "/context", description: "将当前上下文使用情况可视化为彩色网格。", example: "/context all", details: "显示上下文密集型工具、内存膨胀和容量警告的优化建议。", keywords: "context visualize usage tokens" },
+          { id: "copy", name: "/copy [N]", category: "slash", keybinding: "/copy", description: "将最后一个助手响应复制到剪贴板。", example: "/copy 2", details: "当存在代码块时，显示交互式选择器以选择单个块或完整响应。", keywords: "copy response clipboard" },
+          { id: "cost", name: "/cost", category: "slash", keybinding: "/cost", description: "/usage 的别名。显示会话成本、计划使用限制和活动统计。", example: "/cost", details: "同 /usage。", keywords: "cost usage tokens price" },
+          { id: "debug", name: "/debug [description]", category: "slash", keybinding: "/debug", description: "[Skill] 为当前会话启用调试日志记录并通过读取会话调试日志来排查问题。", example: "/debug memory leak", details: "可选择性地描述问题以集中分析。", keywords: "debug log troubleshoot" },
+          { id: "deep-research", name: "/deep-research <question>", category: "slash", keybinding: "/deep-research", description: "[Workflow] 在问题上展开网络搜索，获取并交叉检查来源，并综合一份引用的报告。", example: "/deep-research latest trends in AI agents", details: "多阶段深度研究工作流。", keywords: "deep research web search report" },
+          { id: "desktop", name: "/desktop", category: "slash", keybinding: "/desktop", description: "在 Claude Code Desktop 应用中继续当前会话。", example: "/desktop", details: "仅限 macOS 和 Windows，需要 Claude 订阅。别名 /app。", keywords: "desktop app continue" },
+          { id: "diff", name: "/diff", category: "slash", keybinding: "/diff", description: "打开交互式差异查看器，显示未提交的更改和每轮差异。", example: "/diff", details: "使用左/右箭头在当前 git 差异和单个 Claude 轮次之间切换。", keywords: "diff changes git review" },
+          { id: "doctor", name: "/doctor", category: "slash", keybinding: "/doctor", description: "诊断并验证您的 Claude Code 安装和设置。", example: "/doctor", details: "按 f 让 Claude 修复任何报告的问题。", keywords: "doctor diagnose verify install" },
+          { id: "effort", name: "/effort [level|auto]", category: "slash", keybinding: "/effort", description: "设置模型工作量级别（low/medium/high/xhigh/max/ultracode）。", example: "/effort high", details: "ultracode 结合了 xhigh 推理和自动工作流编排。", keywords: "effort thinking token cost" },
+          { id: "exit", name: "/exit", category: "slash", keybinding: "/exit", description: "退出 CLI。在附加的后台会话中，这会分离并且会话继续运行。", example: "/exit", details: "别名 /quit。", keywords: "exit quit close" },
+          { id: "export", name: "/export [filename]", category: "slash", keybinding: "/export", description: "将当前对话导出为纯文本。", example: "/export session-notes.md", details: "使用文件名时直接写入该文件。", keywords: "export conversation save" },
+          { id: "fast", name: "/fast [on|off]", category: "slash", keybinding: "/fast", description: "切换快速模式开启或关闭。", example: "/fast on", details: "快速模式可以提高响应速度但可能降低质量。", keywords: "fast mode speed" },
+          { id: "feedback", name: "/feedback [report]", category: "slash", keybinding: "/feedback", description: "提交反馈、报告错误或分享您的对话。", example: "/feedback", details: "别名 /bug, /share。", keywords: "feedback bug share report" },
+          { id: "fewer-permission-prompts", name: "/fewer-permission-prompts", category: "slash", keybinding: "/fewer-permission-prompts", description: "[Skill] 扫描您的记录以查找常见的只读 Bash 和 MCP 工具调用，然后添加优先级允许列表以减少权限提示。", example: "/fewer-permission-prompts", details: "减少权限弹窗干扰。", keywords: "permission prompts auto allow" },
+          { id: "focus", name: "/focus", category: "slash", keybinding: "/focus", description: "切换焦点视图，仅显示您的最后一个提示、工具调用摘要和最终响应。", example: "/focus", details: "仅在 fullscreen 渲染中可用。", keywords: "focus view summary" },
+          { id: "goal", name: "/goal [condition|clear]", category: "slash", keybinding: "/goal", description: "设置一个目标：Claude 在多个轮次中继续工作，直到满足条件。", example: "/goal all tests pass", details: "clear、stop、off、reset、none 或 cancel 会提前移除活跃目标。", keywords: "goal objective continue" },
+          { id: "heapdump", name: "/heapdump", category: "slash", keybinding: "/heapdump", description: "将 JavaScript 堆快照和内存分解写入桌面以诊断高内存使用情况。", example: "/heapdump", details: "用于故障排除。", keywords: "heapdump memory snapshot" },
+          { id: "help", name: "/help", category: "slash", keybinding: "/help", description: "显示帮助和可用命令。", example: "/help", details: "快速列出所有命令。", keywords: "help commands list" },
+          { id: "hooks", name: "/hooks", category: "slash", keybinding: "/hooks", description: "查看工具事件的 hook 配置。", example: "/hooks", details: "浏览当前激活的 hooks。", keywords: "hooks events automation" },
+          { id: "ide", name: "/ide", category: "slash", keybinding: "/ide", description: "管理 IDE 集成并显示状态。", example: "/ide", details: "连接 VS Code / Cursor 等 IDE。", keywords: "ide integration editor" },
+          { id: "init", name: "/init", category: "slash", keybinding: "/init", description: "使用 CLAUDE.md 指南初始化项目。", example: "/init", details: "生成项目记忆文件。", keywords: "init project setup memory" },
+          { id: "insights", name: "/insights", category: "slash", keybinding: "/insights", description: "生成报告，分析您的 Claude Code 会话，包括项目领域、交互模式和摩擦点。", example: "/insights", details: "提供使用分析。", keywords: "insights analytics report" },
+          { id: "install-github-app", name: "/install-github-app", category: "slash", keybinding: "/install-github-app", description: "为存储库设置 Claude GitHub Actions 应用。", example: "/install-github-app", details: "引导您选择存储库并配置集成。", keywords: "github app actions install" },
+          { id: "install-slack-app", name: "/install-slack-app", category: "slash", keybinding: "/install-slack-app", description: "安装 Claude Slack 应用。", example: "/install-slack-app", details: "打开浏览器以完成 OAuth 流程。", keywords: "slack install integration" },
+          { id: "keybindings", name: "/keybindings", category: "slash", keybinding: "/keybindings", description: "打开或创建您的快捷键配置文件。", example: "/keybindings", details: "自定义快捷键。", keywords: "keybindings shortcuts config" },
+          { id: "login", name: "/login", category: "slash", keybinding: "/login", description: "登录到您的 Anthropic 账户。", example: "/login", details: "执行 OAuth 登录。", keywords: "login auth anthropic" },
+          { id: "logout", name: "/logout", category: "slash", keybinding: "/logout", description: "从您的 Anthropic 账户登出。", example: "/logout", details: "清除本地凭证。", keywords: "logout signout" },
+          { id: "loop", name: "/loop [interval] [prompt]", category: "slash", keybinding: "/loop", description: "[Skill] 在会话保持打开状态时重复运行提示。", example: "/loop 5m check if the deploy finished", details: "别名 /proactive。省略间隔，Claude 会自动调整步速。", keywords: "loop schedule cron periodic" },
+          { id: "mcp", name: "/mcp", category: "slash", keybinding: "/mcp", description: "管理 MCP server 连接和 OAuth 身份验证。", example: "/mcp", details: "添加、移除 MCP 服务器。", keywords: "mcp servers protocol" },
+          { id: "memory", name: "/memory", category: "slash", keybinding: "/memory", description: "编辑 CLAUDE.md 内存文件，启用或禁用 auto-memory，并查看自动内存条目。", example: "/memory", details: "跨会话持久化记忆。", keywords: "memory persist remember" },
+          { id: "mobile", name: "/mobile", category: "slash", keybinding: "/mobile", description: "显示二维码以下载 Claude 移动应用。", example: "/mobile", details: "别名 /ios, /android。", keywords: "mobile qr android ios" },
+          { id: "model", name: "/model [model]", category: "slash", keybinding: "/model", description: "切换 AI 模型并将其保存为新会话的默认值。", example: "/model opus", details: "支持 Sonnet, Opus, Haiku。", keywords: "model switch ai" },
+          { id: "passes", name: "/passes", category: "slash", keybinding: "/passes", description: "与朋友分享一周免费的 Claude Code。", example: "/passes", details: "仅在您的账户符合条件时可见。", keywords: "passes share free" },
+          { id: "permissions", name: "/permissions", category: "slash", keybinding: "/permissions", description: "管理工具权限的允许、询问和拒绝规则。", example: "/permissions", details: "别名 /allowed-tools。", keywords: "permissions allow deny rules" },
+          { id: "plan", name: "/plan [description]", category: "slash", keybinding: "/plan", description: "直接从提示进入 Plan Mode。", example: "/plan fix the auth bug", details: "让 Claude 先设计方案再编码。", keywords: "plan mode design architecture" },
+          { id: "plugin", name: "/plugin", category: "slash", keybinding: "/plugin", description: "管理 Claude Code 插件。", example: "/plugin", details: "安装、卸载、启用/禁用插件。", keywords: "plugin extension marketplace" },
+          { id: "powerup", name: "/powerup", category: "slash", keybinding: "/powerup", description: "通过带有动画演示的快速交互式课程发现 Claude Code 功能。", example: "/powerup", details: "交互式教学。", keywords: "powerup tutorial interactive" },
+          { id: "privacy-settings", name: "/privacy-settings", category: "slash", keybinding: "/privacy-settings", description: "查看和更新您的隐私设置。", example: "/privacy-settings", details: "仅对 Pro 和 Max 计划订阅者可用。", keywords: "privacy settings data" },
+          { id: "radio", name: "/radio", category: "slash", keybinding: "/radio", description: "在浏览器中打开 Claude FM lo-fi 电台。", example: "/radio", details: "当浏览器不可用时打印流 URL。", keywords: "radio music lofi" },
+          { id: "recap", name: "/recap", category: "slash", keybinding: "/recap", description: "按需生成当前会话的单行摘要。", example: "/recap", details: "快速回顾对话要点。", keywords: "recap summary overview" },
+          { id: "release-notes", name: "/release-notes", category: "slash", keybinding: "/release-notes", description: "在交互式版本选择器中查看更改日志。", example: "/release-notes", details: "选择特定版本查看发布说明。", keywords: "release notes changelog" },
+          { id: "reload-plugins", name: "/reload-plugins", category: "slash", keybinding: "/reload-plugins", description: "重新加载所有活跃 plugins 以应用待处理的更改，无需重启。", example: "/reload-plugins", details: "报告每个已重新加载组件的计数。", keywords: "reload plugins refresh" },
+          { id: "reload-skills", name: "/reload-skills", category: "slash", keybinding: "/reload-skills", description: "重新扫描 skill 和命令目录，使新增 skills 可用。", example: "/reload-skills", details: "无需重启会话。", keywords: "reload skills refresh" },
+          { id: "remote-control", name: "/remote-control", category: "slash", keybinding: "/remote-control", description: "使此会话可从 claude.ai 进行远程控制。", example: "/remote-control", details: "别名 /rc。", keywords: "remote control rc" },
+          { id: "remote-env", name: "/remote-env", category: "slash", keybinding: "/remote-env", description: "为使用 --remote 启动的网络会话配置默认远程环境。", example: "/remote-env", details: "设置远程执行环境。", keywords: "remote env environment" },
+          { id: "rename", name: "/rename [name]", category: "slash", keybinding: "/rename", description: "重命名当前会话并在提示栏上显示名称。", example: "/rename auth-refactor", details: "不使用名称时自动生成。", keywords: "rename session title" },
+          { id: "resume", name: "/resume [session]", category: "slash", keybinding: "/resume", description: "按 ID 或名称恢复对话，或打开会话选择器。", example: "/resume auth-refactor", details: "别名 /continue。", keywords: "resume continue session" },
+          { id: "review", name: "/review [PR]", category: "slash", keybinding: "/review", description: "在当前会话中本地审阅 pull request。", example: "/review 123", details: "要进行更深入的基于云的审阅，使用 /code-review ultra。", keywords: "review pr pull request" },
+          { id: "rewind", name: "/rewind", category: "slash", keybinding: "/rewind", description: "将对话和/或代码倒回到上一个点，或从选定的消息进行总结。", example: "/rewind", details: "别名 /checkpoint, /undo。", keywords: "rewind undo checkpoint" },
+          { id: "run", name: "/run", category: "slash", keybinding: "/run", description: "[Skill] 启动并驱动您的项目应用以在运行的应用中看到更改工作。", example: "/run", details: "需要 v2.1.145+。", keywords: "run app execute" },
+          { id: "run-skill-generator", name: "/run-skill-generator", category: "slash", keybinding: "/run-skill-generator", description: "[Skill] 通过从干净环境编写每个项目的 skill，教 /run 和 /verify 如何构建、启动和驱动您的项目应用。", example: "/run-skill-generator", details: "需要 v2.1.145+。", keywords: "skill generator run verify" },
+          { id: "sandbox", name: "/sandbox", category: "slash", keybinding: "/sandbox", description: "切换沙箱模式。", example: "/sandbox", details: "仅在支持的平台上可用。", keywords: "sandbox isolation secure" },
+          { id: "schedule", name: "/schedule [description]", category: "slash", keybinding: "/schedule", description: "创建、更新、列出或运行 routines，在 Anthropic 管理的云基础设施上执行。", example: "/schedule daily backup", details: "别名 /routines。", keywords: "schedule routine cron cloud" },
+          { id: "scroll-speed", name: "/scroll-speed", category: "slash", keybinding: "/scroll-speed", description: "交互式调整鼠标滚轮滚动速度。", example: "/scroll-speed", details: "仅在 fullscreen 渲染中可用。", keywords: "scroll speed mouse" },
+          { id: "security-review", name: "/security-review", category: "slash", keybinding: "/security-review", description: "分析当前分支上的待处理更改以查找安全漏洞。", example: "/security-review", details: "审查 git 差异并识别风险。", keywords: "security review vulnerability" },
+          { id: "setup-bedrock", name: "/setup-bedrock", category: "slash", keybinding: "/setup-bedrock", description: "通过交互式向导配置 Amazon Bedrock 身份验证、区域和模型固定。", example: "/setup-bedrock", details: "需要设置 CLAUDE_CODE_USE_BEDROCK=1。", keywords: "bedrock aws setup" },
+          { id: "setup-vertex", name: "/setup-vertex", category: "slash", keybinding: "/setup-vertex", description: "通过交互式向导配置 Google Vertex AI 身份验证、项目、区域和模型固定。", example: "/setup-vertex", details: "需要设置 CLAUDE_CODE_USE_VERTEX=1。", keywords: "vertex google ai setup" },
+          { id: "simplify", name: "/simplify [target]", category: "slash", keybinding: "/simplify", description: "[Skill] 审阅更改的代码以查找清理机会并应用修复。", example: "/simplify src/", details: "从 v2.1.154 开始，不寻找正确性错误（使用 /code-review 查找错误）。", keywords: "simplify refactor cleanup" },
+          { id: "skills", name: "/skills", category: "slash", keybinding: "/skills", description: "列出可用的 skills。", example: "/skills", details: "按 t 按令牌计数排序。", keywords: "skills list available" },
+          { id: "stats", name: "/stats", category: "slash", keybinding: "/stats", description: "/usage 的别名。在统计选项卡上打开。", example: "/stats", details: "同 /usage。", keywords: "stats statistics usage" },
+          { id: "status", name: "/status", category: "slash", keybinding: "/status", description: "打开设置界面（状态选项卡），显示版本、模型、账户和连接性。", example: "/status", details: "在 Claude 响应时也可工作。", keywords: "status version account" },
+          { id: "statusline", name: "/statusline", category: "slash", keybinding: "/statusline", description: "配置 Claude Code 的状态行。", example: "/statusline show tokens", details: "描述您想要的内容，或不带参数运行以自动配置。", keywords: "statusline prompt bar" },
+          { id: "stickers", name: "/stickers", category: "slash", keybinding: "/stickers", description: "订购 Claude Code 贴纸。", example: "/stickers", details: "趣味功能。", keywords: "stickers merch" },
+          { id: "stop", name: "/stop", category: "slash", keybinding: "/stop", description: "停止当前后台会话。", example: "/stop", details: "仅在附加到后台会话时可用。", keywords: "stop background halt" },
+          { id: "tasks", name: "/tasks", category: "slash", keybinding: "/tasks", description: "列出并管理后台任务。", example: "/tasks", details: "也可用作 /bashes。", keywords: "tasks background processes" },
+          { id: "team-onboarding", name: "/team-onboarding", category: "slash", keybinding: "/team-onboarding", description: "从您的 Claude Code 使用历史记录生成团队入职指南。", example: "/team-onboarding", details: "分析过去 30 天的会话、命令和 MCP server 使用情况。", keywords: "team onboarding guide" },
+          { id: "teleport", name: "/teleport", category: "slash", keybinding: "/teleport", description: "将网络版 Claude Code 会话拉入此终端。", example: "/teleport", details: "别名 /tp。需要 claude.ai 订阅。", keywords: "teleport web session" },
+          { id: "terminal-setup", name: "/terminal-setup", category: "slash", keybinding: "/terminal-setup", description: "为 Shift+Enter 和其他快捷键配置终端快捷键。", example: "/terminal-setup", details: "仅在需要的终端中可见。", keywords: "terminal setup shortcuts" },
+          { id: "theme", name: "/theme", category: "slash", keybinding: "/theme", description: "更改颜色主题。", example: "/theme", details: "包括 auto、浅色、深色、色盲友好、ANSI 和自定义主题。", keywords: "theme color appearance" },
+          { id: "tui", name: "/tui [default|fullscreen]", category: "slash", keybinding: "/tui", description: "设置终端 UI 渲染器并重新启动。", example: "/tui fullscreen", details: "fullscreen 启用无闪烁 alt-screen 渲染器。", keywords: "tui fullscreen ui" },
+          { id: "ultraplan", name: "/ultraplan <prompt>", category: "slash", keybinding: "/ultraplan", description: "在 ultraplan 会话中起草计划，在浏览器中审阅，然后远程执行或将其发送回您的终端。", example: "/ultraplan refactor database layer", details: "多代理计划模式。", keywords: "ultraplan plan cloud" },
+          { id: "ultrareview", name: "/ultrareview [PR]", category: "slash", keybinding: "/ultrareview", description: "在云沙箱中运行深度、多 agent 代码审阅。", example: "/ultrareview 123", details: "首选调用现在是 /code-review ultra。", keywords: "ultrareview cloud review" },
+          { id: "upgrade", name: "/upgrade", category: "slash", keybinding: "/upgrade", description: "打开升级页面以切换到更高的计划层级。", example: "/upgrade", details: "Pro/Max 可见。", keywords: "upgrade plan pricing" },
+          { id: "usage", name: "/usage", category: "slash", keybinding: "/usage", description: "显示会话成本、计划使用限制和活动统计。", example: "/usage", details: "在 Pro、Max、Team、Enterprise 上包含按组件分解。", keywords: "usage cost tokens stats" },
+          { id: "usage-credits", name: "/usage-credits", category: "slash", keybinding: "/usage-credits", description: "配置使用额度以在达到限制时继续工作。", example: "/usage-credits", details: "之前为 /extra-usage。", keywords: "usage credits extra" },
+          { id: "verify", name: "/verify", category: "slash", keybinding: "/verify", description: "[Skill] 通过构建您的项目应用、运行它并观察结果来确认代码更改是否按预期工作。", example: "/verify", details: "需要 v2.1.145+。", keywords: "verify test run" },
+          { id: "voice", name: "/voice [hold|tap|off]", category: "slash", keybinding: "/voice", description: "切换语音听写，或在特定模式下启用它。", example: "/voice tap", details: "需要 Claude.ai 账户。", keywords: "voice dictation speech" },
+          { id: "web-setup", name: "/web-setup", category: "slash", keybinding: "/web-setup", description: "使用您的本地 gh CLI 凭证将您的 GitHub 账户连接到网络版 Claude Code。", example: "/web-setup", details: "如果 GitHub 未连接，/schedule 会自动提示此操作。", keywords: "web github setup connect" },
+          { id: "workflows", name: "/workflows", category: "slash", keybinding: "/workflows", description: "打开工作流进度视图以监视、暂停、恢复或保存运行中和已完成的工作流。", example: "/workflows", details: "监控长时间运行的工作流。", keywords: "workflows progress monitor" }
+        ];
+        
+        // 存储状态
+        const state = {
+          searchQuery: "",
+          activeCategory: "all",
+          bookmarks: new Set(JSON.parse(localStorage.getItem("claude-commands-bookmarks") || "[]")),
+          expandedCard: null,
+          sidebarOpen: false,
+        };
+
+        // 辅助函数
+        function escapeHtml(str) {
+          const div = document.createElement("div");
+          div.textContent = str;
+          return div.innerHTML;
+        }
+
+        function escapeRegex(str) {
+          return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        }
+
+        function highlightMatch(text, query) {
+          const escaped = escapeHtml(text);
+          if (!query) return escaped;
+          const regex = new RegExp("(" + escapeRegex(query) + ")", "gi");
+          return escaped.replace(regex, '<span class="search-highlight">$1</span>');
+        }
+
+        function updateTabCounts(filtered) {
+          const counts = { all: filtered.length, shortcuts: 0, slash: 0, prefix: 0, autocompose: 0, custom: 0, tips: 0 };
+          filtered.forEach(c => { if (counts[c.category] !== undefined) counts[c.category]++; });
+          document.querySelectorAll(".tab-count").forEach(el => {
+            const key = el.dataset.for;
+            el.textContent = counts[key] || 0;
+          });
+        }
+
+        function renderCards() {
+          const grid = document.getElementById("commands-grid");
+          let filtered = state.activeCategory === "all" ? [...commands] : commands.filter(c => c.category === state.activeCategory);
+          
+          if (state.searchQuery) {
+            const q = state.searchQuery.toLowerCase();
+            filtered = filtered.filter(c => 
+              c.name.toLowerCase().includes(q) || 
+              c.keybinding.toLowerCase().includes(q) || 
+              (c.keywords || "").toLowerCase().includes(q) ||
+              c.description.toLowerCase().includes(q)
+            );
+          }
+          
+          updateTabCounts(filtered);
+          
+          if (filtered.length === 0) {
+            grid.innerHTML = `<div class="empty-state"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><p>没有找到匹配的命令</p></div>`;
+            return;
+          }
+          
+          grid.innerHTML = filtered.map(cmd => {
+            const isBookmarked = state.bookmarks.has(cmd.id);
+            const heartClass = isBookmarked ? "bookmark-btn bookmarked" : "bookmark-btn";
+            const displayName = state.searchQuery ? highlightMatch(cmd.name, state.searchQuery) : escapeHtml(cmd.name);
+            const expanded = state.expandedCard === cmd.id ? "open" : "";
+            return `<article class="command-card" data-id="${cmd.id}" role="listitem">
+              <div class="card-header"><h3 class="card-name">${displayName}</h3>
+              <button class="${heartClass}" data-id="${cmd.id}" aria-label="${isBookmarked ? "取消收藏" : "收藏"}"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg></button></div>
+              <span class="key-tag">${escapeHtml(cmd.keybinding)}</span>
+              <p class="card-description">${escapeHtml(cmd.description)}</p>
+              <details class="card-details" ${expanded}>
+                <summary>示例与详情</summary>
+                <div class="card-example"><code>${escapeHtml(cmd.example)}</code><button class="copy-btn" data-example="${cmd.id}" aria-label="复制示例"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>复制</button></div>
+                <p class="card-details-text">${escapeHtml(cmd.details)}</p>
+              </details>
+            </article>`;
+          }).join("");
+        }
+
+        function renderBookmarkSidebar() {
+          const list = document.getElementById("bookmark-list");
+          if (state.bookmarks.size === 0) {
+            list.innerHTML = '<p class="empty-bookmarks">还没有收藏。点击命令卡片上的心形图标来收藏。</p>';
+            return;
+          }
+          list.innerHTML = Array.from(state.bookmarks).map(id => {
+            const cmd = commands.find(c => c.id === id);
+            if (!cmd) return "";
+            return `<div class="bookmark-item"><span class="bookmark-item-name">${escapeHtml(cmd.name)}</span><span class="bookmark-item-key">${escapeHtml(cmd.keybinding)}</span><button class="bookmark-remove" data-id="${cmd.id}" aria-label="移除收藏">&times;</button></div>`;
+          }).join("");
+        }
+
+        function toggleBookmark(id) {
+          if (state.bookmarks.has(id)) state.bookmarks.delete(id);
+          else state.bookmarks.add(id);
+          localStorage.setItem("claude-commands-bookmarks", JSON.stringify([...state.bookmarks]));
+          renderCards();
+          renderBookmarkSidebar();
+        }
+
+        function removeBookmark(id, e) { e.stopPropagation(); toggleBookmark(id); }
+        async function copyExample(id) {
+          const cmd = commands.find(c => c.id === id);
+          if (!cmd) return;
+          try { await navigator.clipboard.writeText(cmd.example); showToast("已复制到剪贴板"); } 
+          catch { const ta = Object.assign(document.createElement("textarea"), { value: cmd.example, style: "position:fixed;opacity:0" }); document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); showToast("已复制到剪贴板"); }
+        }
+        function showToast(msg) { const toast = document.getElementById("toast"); toast.textContent = msg; toast.classList.add("visible"); clearTimeout(toast._timeout); toast._timeout = setTimeout(() => toast.classList.remove("visible"), 2000); }
+        function toggleExpand(id) { state.expandedCard = state.expandedCard === id ? null : id; renderCards(); }
+
+        // 事件监听
+        const grid = document.getElementById("commands-grid");
+        grid.addEventListener("click", e => {
+          const btn = e.target.closest(".bookmark-btn"); if (btn) { e.stopPropagation(); toggleBookmark(btn.dataset.id); return; }
+          const copy = e.target.closest(".copy-btn"); if (copy) { e.stopPropagation(); copyExample(copy.dataset.example); return; }
+          const rm = e.target.closest(".bookmark-remove"); if (rm) { e.stopPropagation(); removeBookmark(rm.dataset.id, e); return; }
+          const card = e.target.closest(".command-card"); if (card) toggleExpand(card.dataset.id);
+        });
+        
+        document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => {
+          const cat = btn.dataset.category;
+          document.querySelectorAll(".tab-btn").forEach(t => { t.classList.remove("active"); t.setAttribute("aria-selected", "false"); });
+          btn.classList.add("active"); btn.setAttribute("aria-selected", "true");
+          state.activeCategory = cat; state.expandedCard = null; renderCards();
+        }));
+        
+        const searchInput = document.getElementById("search-input"), searchClear = document.getElementById("search-clear");
+        let deb;
+        searchInput.addEventListener("input", e => { clearTimeout(deb); deb = setTimeout(() => { state.searchQuery = e.target.value.trim(); searchClear.classList.toggle("visible", state.searchQuery.length > 0); state.expandedCard = null; renderCards(); }, 150); });
+        searchClear.addEventListener("click", () => { searchInput.value = ""; state.searchQuery = ""; searchClear.classList.remove("visible"); state.expandedCard = null; renderCards(); searchInput.focus(); });
+        
+        // 主题
+        const themeToggle = document.getElementById("theme-toggle"), sun = document.getElementById("icon-sun"), moon = document.getElementById("icon-moon");
+        function applyTheme(dark) { if (dark) { document.documentElement.setAttribute("data-theme", "dark"); sun.style.display = "none"; moon.style.display = "block"; } else { document.documentElement.removeAttribute("data-theme"); sun.style.display = "block"; moon.style.display = "none"; } }
+        const storedTheme = localStorage.getItem("claude-commands-theme");
+        if (storedTheme === "dark" || (!storedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) applyTheme(true); else applyTheme(false);
+        themeToggle.addEventListener("click", () => { const isDark = document.documentElement.hasAttribute("data-theme"); applyTheme(!isDark); localStorage.setItem("claude-commands-theme", isDark ? "light" : "dark"); });
+        
+        // 侧边栏
+        const sidebar = document.getElementById("bookmark-sidebar"), overlay = document.getElementById("sidebar-overlay");
+        document.getElementById("bookmark-toggle").addEventListener("click", () => { state.sidebarOpen = !state.sidebarOpen; if (state.sidebarOpen) { sidebar.classList.add("sidebar-open"); overlay.classList.add("visible"); } else { sidebar.classList.remove("sidebar-open"); overlay.classList.remove("visible"); } });
+        overlay.addEventListener("click", () => { sidebar.classList.remove("sidebar-open"); overlay.classList.remove("visible"); state.sidebarOpen = false; });
+        document.getElementById("sidebar-close").addEventListener("click", () => { sidebar.classList.remove("sidebar-open"); overlay.classList.remove("visible"); state.sidebarOpen = false; });
+        
+        renderCards(); renderBookmarkSidebar();
+      })();
+    </script>
+  </body>
+</html>
